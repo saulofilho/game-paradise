@@ -3,21 +3,25 @@ import { Pen, canvas, letters, rnd } from "./pen.js";
 import { words, INKS, B4 } from "./lettering.js";
 import { GAMES, SECTIONS } from "./games.js";
 
-const BW = 80, BH = 112;   // a box on the shelf: its cover at a quarter of the size
+const BH = 112, size = (q) => [q.box.w / 4, q.box.h / 4];   // a box on the shelf is a quarter of its cover; the tallest is 112
 const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 const SPINES = [["#d8242c", "#ffe04a"], ["#1c48c8", "#ffffff"], ["#141420", "#ff7ab8"], ["#f0f0e8", "#1c48c8"], ["#0c8a4c", "#ffe04a"], ["#f07818", "#141420"], ["#6a2c9c", "#8cf0e0"], ["#2a2a38", "#e8e8f0"]];
 
 // ---- things
-function small(img) {   // the cover, averaged four to one, a little crisper than the average
-  const c = canvas(BW, BH), g = c.getContext("2d", { willReadFrequently: true }), big = canvas(320, 448), b = big.getContext("2d", { willReadFrequently: true }); b.drawImage(img, 0, 0); const s = b.getImageData(0, 0, 320, 448).data, im = g.createImageData(BW, BH), d = im.data;
-  for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) for (let k = 0; k < 3; k++) { let v = 0; for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) v += s[((y * 4 + j) * 320 + x * 4 + i) * 4 + k]; v /= 16; const q = (y * BW + x) * 4; d[q + k] = Math.max(0, Math.min(255, (v - 118) * 1.16 + 124)); d[q + 3] = 255; }
+function small(img, BW, BH) {   // the cover, averaged four to one, a little crisper than the average
+  const W = BW * 4, H = BH * 4, c = canvas(BW, BH), g = c.getContext("2d", { willReadFrequently: true }), big = canvas(W, H), b = big.getContext("2d", { willReadFrequently: true }); b.drawImage(img, 0, 0); const s = b.getImageData(0, 0, W, H).data, im = g.createImageData(BW, BH), d = im.data;
+  for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) for (let k = 0; k < 3; k++) { let v = 0; for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) v += s[((y * 4 + j) * W + x * 4 + i) * 4 + k]; v /= 16; const q = (y * BW + x) * 4; d[q + k] = Math.max(0, Math.min(255, (v - 118) * 1.16 + 124)); d[q + 3] = 255; }
   g.putImageData(im, 0, 0); return c;
 }
-function boxed(face) {   // clear plastic over the paper, and a dark edge that shows how deep it is
-  const p = new Pen(BW + 5, BH + 2); p.r(0, 0, BW + 2, BH + 2, "#14141e").r(BW + 2, 2, 3, BH, "#2c2c3c").r(BW + 2, 2, 1, BH, "#50506a").put(face, 1, 1); p.r(1, 1, BW, 1, "rgba(255,255,255,.4)").r(1, 1, 1, BH, "rgba(255,255,255,.3)"); for (let i = 0; i < 26; i++) p.r(8 + i, 26 - i, 9, 1, "rgba(255,255,255,.10)"); return p.c;
+function boxed(face, kind) {   // clear plastic over the paper, and an edge that shows how deep it is; a disk has neither
+  const { width: w, height: h } = face, p = new Pen(w + 5, h + 2), thin = kind.d < 20; p.r(0, 0, w + 2, h + 2, "#14141e"); if (thin) p.r(w + 2, 2, 1, h, kind.side); else p.r(w + 2, 2, 3, h, kind.side).r(w + 2, 2, 1, h, kind.top); p.put(face, 1, 1).r(1, 1, w, 1, "rgba(255,255,255,.4)").r(1, 1, 1, h, "rgba(255,255,255,.3)"); if (!thin) for (let i = 0; i < 26; i++) p.r(8 + i, 26 - i, 9, 1, "rgba(255,255,255,.10)"); return p.c;
 }
-function gap(n) {   // where a rented box was: the card the shop leaves in its place
-  const p = new Pen(BW + 5, BH + 2); p.r(6, 22, 72, 74, "rgba(0,0,0,.28)").r(3, 18, 72, 74, "#ffe04a").frame(3, 18, 72, 74, "#141420").r(3, 18, 72, 18, "#d8242c").text("GAME " + n, 39, 19, "#ffffff", { al: .5 }); p.text("RENTED", 39, 46, "#141420", { al: .5 }).r(12, 70, 54, 1, "#141420").r(12, 78, 54, 1, "#141420").r(12, 86, 34, 1, "#141420"); return p.c;
+function gap(n, w, h) {   // where a rented box was: the card the shop leaves in its place
+  const p = new Pen(w + 5, h + 2), k = Math.min(72, w - 2), x = Math.floor((w + 2 - k) / 2), y = h - 78; p.r(x + 3, y + 4, k, 74, "rgba(0,0,0,.28)").r(x, y, k, 74, "#ffe04a").frame(x, y, k, 74, "#141420").r(x, y, k, 18, "#d8242c").text("GAME " + n, x + k / 2, y + 1, "#ffffff", { al: .5 }).text("RENTED", x + k / 2, y + 28, "#141420", { al: .5 }); for (const [j, l] of [[52, k - 18], [60, k - 18], [68, k / 2 - 2]]) p.r(x + 9, y + j, l, 1, "#141420"); return p.c;
+}
+// share a section's boxes among as few shelves as they fit on, as evenly as they go
+function shelve(list, room) {
+  const wide = list.map((i) => size(GAMES[i])[0] + 6), pack = (max) => { const out = [[]]; let at = 0; list.forEach((i, n) => { if (at && at + wide[n] > max) { out.push([]); at = 0; } out.at(-1).push(i); at += wide[n]; }); return out; }, n = pack(room).length; let max = Math.max(...wide); while (max < room && pack(max).length > n) max += 2; return pack(Math.min(max, room));
 }
 function tv() {   // a fourteen inch set on a bracket; the glass is left out and drawn live
   const p = new Pen(96, 84), K = "#1a1a24"; p.r(40, 0, 16, 8, "#50506a").r(44, 0, 3, 8, "#8c8ca8"); p.r(2, 8, 92, 64, K).r(0, 10, 96, 60, K).r(2, 10, 92, 2, "#3c3c50").r(2, 10, 2, 58, "#30303f").r(5, 13, 70, 54, "#0a0a10").r(6, 14, 68, 52, "#24242f"); p.r(78, 13, 15, 54, "#24242f"); p.disc(85, 21, 5, "#0a0a10").disc(85, 21, 4, "#5a5a72").r(85, 17, 1, 4, "#f0f0f8").disc(85, 35, 5, "#0a0a10").disc(85, 35, 4, "#5a5a72").r(82, 35, 4, 1, "#f0f0f8"); for (let y = 44; y < 60; y += 2) p.r(80, y, 11, 1, "#0a0a10"); p.r(83, 62, 3, 3, "#ff3020"); p.r(0, 72, 96, 5, "#50506a").r(0, 72, 96, 1, "#a0a0bc").r(10, 77, 4, 5, "#3c3c50").r(82, 77, 4, 5, "#3c3c50"); return p.c;
@@ -52,14 +56,14 @@ export class Shop {
     const mk = (fn, cls) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.onclick = fn; el.append(b); return b; };
     this.btn = GAMES.map((q, i) => { const b = mk(() => onPick(i), "pick"); b.onpointerenter = (e) => e.pointerType === "mouse" && this.point(i); b.onfocus = () => this.point(i); b.onpointerleave = b.onblur = () => this.point(-1); return b; }); this.sign = mk(onLight, "pick");
   }
-  async ready() { this.faces = (await Promise.all(GAMES.map((q) => load(`img/box/${q.id}.webp`)))).map((i) => boxed(small(i))); this.gaps = GAMES.map((_, i) => gap(String(i + 1).padStart(2, "0"))); this.layout(); }
+  async ready() { this.faces = (await Promise.all(GAMES.map((q) => load(`img/box/${q.id}.webp`)))).map((img, i) => boxed(small(img, ...size(GAMES[i])), GAMES[i].box)); this.gaps = GAMES.map((q, i) => gap(String(i + 1).padStart(2, "0"), ...size(q))); this.layout(); }
   point(i) { if (i === this.hot) return; this.hot = i; if (i >= 0) this.onHot?.(i); this.go(); }
 
   layout() {
-    const vw = document.documentElement.clientWidth, dpr = devicePixelRatio || 1; let k = 2; if (vw < 700) { k = Math.floor(vw / 252 * dpr) / dpr; if (k < 1.25) k = Math.floor(vw / 172 * dpr) / dpr; } this.k = k;
-    const W = this.W = Math.ceil(vw / k), slim = W < 420, HEAD = slim ? 150 : 104, STRIP = 20, ROW = BH + 12, SH = 14, cell = Math.max(BW + 3, Math.min(92, Math.floor((W - 6) / Math.max(1, Math.floor((W - 6) / (BW + 3)))))), most = Math.min(7, Math.floor((W - 4) / cell)), rand = rnd(77);
-    const rows = []; SECTIONS.forEach((s) => { const mine = GAMES.map((q, i) => i).filter((i) => GAMES[i].section === s.id), n = Math.ceil(mine.length / most), per = Math.ceil(mine.length / n); for (let r = 0; r < n; r++) rows.push({ s, first: r === 0, list: mine.slice(r * per, (r + 1) * per) }); });
-    const shelfW = Math.min(W, most * cell + 8), x0 = Math.floor((W - shelfW) / 2); let y = HEAD; for (const r of rows) { if (r.first) { r.strip = y; y += STRIP; } r.top = y; y += ROW; r.base = y; y += SH; } const desk = y + 62, H = this.H = desk + 78, p = new Pen(W, H); this.pos = [];
+    const vw = document.documentElement.clientWidth, dpr = devicePixelRatio || 1; const k = vw < 700 ? Math.max(1, Math.min(2, Math.floor(vw / 212 * dpr) / dpr)) : 2; this.k = k;
+    const W = this.W = Math.ceil(vw / k), slim = W < 420, HEAD = slim ? 150 : 104, STRIP = 20, ROW = BH + 12, SH = 14, full = (list) => list.reduce((s, i) => s + size(GAMES[i])[0] + 6, 0), rand = rnd(77);
+    const rows = []; for (const s of SECTIONS) shelve(GAMES.map((q, i) => i).filter((i) => GAMES[i].section === s.id), W - 4).forEach((list, r) => rows.push({ s, first: r === 0, list }));
+    const shelfW = Math.min(W, Math.max(...rows.map((q) => full(q.list) + (q.list.length - 1) * (slim ? 0 : 8))) + 12), x0 = Math.floor((W - shelfW) / 2); let y = HEAD; for (const r of rows) { if (r.first) { r.strip = y; y += STRIP; } r.top = y; y += slim ? Math.max(...r.list.map((i) => size(GAMES[i])[1])) + 12 : ROW; r.base = y; y += SH; } const desk = y + 62, H = this.H = desk + 78, p = new Pen(W, H); this.pos = [];
     // wall: slotted panels
     p.r(0, 0, W, H, "#dce4ec"); for (let q = HEAD; q < desk; q += 12) p.r(0, q, W, 1, "#f8fcff").r(0, q + 9, W, 2, "#a8b4c4").r(0, q + 11, W, 1, "#c4ceda"); p.r(0, 0, W, HEAD, "#2854b8"); for (let q = 0; q < HEAD; q += 8) p.r(0, q, W, 1, "#3464cc"); p.r(0, HEAD - 6, W, 4, "#ffd21c").r(0, HEAD - 2, W, 2, "#142c78"); p.r(0, 0, W, 9, "#eef4f8").r(0, 9, W, 2, "#8c98ac");
     const lampsAt = []; for (let x = slim ? W / 2 - 60 : 30; x < W - 40; x += 190) { p.r(x, 4, 120, 6, "#b4c0d0").r(x + 3, 8, 114, 3, "#ffffff"); lampsAt.push(x + 60); }
@@ -71,10 +75,10 @@ export class Shop {
     for (const [ri, r] of rows.entries()) {
       if (r.first) { const t = letters(r.s.name, "#ffffff"); p.r(0, r.strip + 2, W, 15, r.s.ink).r(0, r.strip + 2, W, 1, "rgba(255,255,255,.45)").r(0, r.strip + 16, W, 1, "rgba(0,0,0,.4)").r(0, r.strip + 17, W, 3, "rgba(0,0,0,.18)").put(t, x0 + 6, r.strip - 2); }
       for (const [a, b] of [[0, x0 - 6], [x0 + shelfW + 6, W]]) if (b - a > 14) { p.put(rack(b - a, 104, rand), a, r.base - 104); p.r(a ? a - 4 : b, r.top - 2, 4, ROW + 2, "#707c90").r(a ? a - 4 : b, r.top - 2, 1, ROW + 2, "#e8f0f8"); }
-      const step = Math.min(cell, Math.floor((shelfW - 4) / r.list.length)), sx0 = x0 + Math.floor((shelfW - step * r.list.length) / 2) + Math.floor((step - BW - 4) / 2);
-      r.list.forEach((i, n) => { const x = sx0 + n * step, yy = r.base - BH - 2; this.pos[i] = { x, y: yy, w: BW + 2, h: BH + 2 }; p.r(x + 5, yy + 6, BW + 4, BH - 4, "rgba(20,30,60,.30)"); });
+      const gaps = r.list.length + 1, air = Math.max(0, Math.min(slim ? 10 : 16, Math.floor((shelfW - full(r.list)) / gaps))); let bx = x0 + Math.floor((shelfW - full(r.list) - air * (gaps - 2)) / 2);
+      for (const i of r.list) { const [bw, bh] = size(GAMES[i]), yy = r.base - bh - 2; this.pos[i] = { x: bx, y: yy, w: bw + 2, h: bh + 2 }; p.r(bx + 5, yy + 6, bw + 4, bh - 4, "rgba(20,30,60,.30)"); bx += bw + 6 + air; }
       p.r(0, r.base, W, SH, "#1c3c94").r(0, r.base, W, 2, "#8cb0ff").r(0, r.base + SH - 2, W, 2, "#0c1c50").r(0, r.base + SH, W, 4, "rgba(10,20,60,.35)");
-      r.list.forEach((i) => { const q = this.pos[i], x = q.x + 26; p.r(x, r.base, 28, 13, "#ffe04a").r(x, r.base + 12, 28, 1, "#a88c10"); num(p, String(i + 1).padStart(2, "0"), x + 8, r.base + 1); });
+      r.list.forEach((i) => { const q = this.pos[i], x = q.x + Math.floor(q.w / 2) - 14; p.r(x, r.base, 28, 13, "#ffe04a").r(x, r.base + 12, 28, 1, "#a88c10"); num(p, String(i + 1).padStart(2, "0"), x + 8, r.base + 1); });
     }
     // the counter
     const things = [[machine(), 0], [pad(), 14], [pad(true), 6], [till(), 0], [jar(rand, "#d8242c", "#ff8a1c"), 0], [jar(rand, "#1c48c8", "#8c5cff"), 0]], fit = [], room = slim ? W - 16 : W - 280; let total = 0; for (const t of slim ? [things[4], things[0], things[3]] : things) { if (total + t[0].width + 10 > room) continue; fit.push(t); total += t[0].width; } const space = Math.min(40, (room - total) / (fit.length + 1)); let x = (W - total - space * (fit.length - 1)) / 2;
