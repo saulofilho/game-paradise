@@ -1,0 +1,13 @@
+// Draw the box fronts, backs and spines: node tools/covers.mjs [id ...]. Needs Chrome, cwebp, and the games' repositories (and paper-kit) beside this one.
+import http from "node:http"; import { execFileSync } from "node:child_process"; import { readFileSync, writeFileSync, mkdtempSync, rmSync, mkdirSync } from "node:fs"; import { join, normalize, extname } from "node:path"; import { tmpdir } from "node:os";
+import { openChrome } from "../../paper-kit/tools/chrome.mjs";
+const here = join(import.meta.dirname, ".."), root = join(here, ".."), out = join(here, "img/box"), tmp = mkdtempSync(join(tmpdir(), "box-")); mkdirSync(out, { recursive: true });
+const TYPE = { ".js": "text/javascript", ".html": "text/html", ".png": "image/png", ".jpg": "image/jpeg", ".woff": "font/woff", ".json": "application/json", ".css": "text/css", ".webp": "image/webp", ".mp4": "video/mp4" };
+const server = http.createServer((q, s) => { const p = normalize(decodeURIComponent(q.url.split("?")[0])); if (p === "/") return s.writeHead(200, { "content-type": "text/html" }).end("<!doctype html><title>studio</title>"); try { const f = join(root, p), b = readFileSync(f); s.writeHead(200, { "content-type": TYPE[extname(f)] ?? "application/octet-stream" }).end(b); } catch { s.writeHead(404).end(); } }).listen(0, "127.0.0.1");
+await new Promise((ok) => server.once("listening", ok));
+const c = await openChrome(); let bad = 0;
+await c.load(`http://127.0.0.1:${server.address().port}/`);
+const all = JSON.parse(await c.ev(`import("/game-paradise/tools/covers.js").then(async m=>{window.S=m;await m.letters();return JSON.stringify(Object.keys(m.COVERS))})`) ?? "null"); if (!all) { console.error("covers.js did not load", c.errors); server.close(); c.close(1); }
+const ids = process.argv.slice(2).length ? process.argv.slice(2) : all, save = (name, url) => { const f = join(tmp, name + ".png"); writeFileSync(f, Buffer.from(url.split(",")[1], "base64")); execFileSync("cwebp", ["-quiet", "-lossless", "-z", "7", f, "-o", join(out, name + ".webp")]); };
+for (const id of ids) { const r = JSON.parse(await c.ev(`(async()=>{try{const k=S.COVERS[${JSON.stringify(id)}];return JSON.stringify({f:(await S.front(k)).toDataURL(),s:(await S.spine(k)).toDataURL(),b:(await S.rear(k,${JSON.stringify(id)})).toDataURL()})}catch(e){return JSON.stringify({e:e.stack})}})()`)); if (r.e) { bad++; console.log("FAILED", id, r.e.slice(0, 400)); continue; } save(id, r.f); save(id + "-spine", r.s); save(id + "-back", r.b); }
+rmSync(tmp, { recursive: true }); server.close(); console.log(`${ids.length - bad} of ${ids.length} covers`); c.close(bad ? 1 : 0);

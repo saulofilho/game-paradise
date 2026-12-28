@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GAME PARADISE: twenty games in a 1990s rental shop</title>
+<meta name="description" content="A 1990s game rental shop in pixel art, with twenty games by Saulo Filho. Take a box, watch the game on the television, read the back and play it in the browser.">
+<meta name="theme-color" content="#2854b8">
+<meta property="og:type" content="website">
+<meta property="og:title" content="GAME PARADISE: twenty games in a 1990s rental shop">
+<meta property="og:description" content="Take a box, watch the game on the television, read the back and play it in the browser.">
+<meta property="og:image" content="https://saulofilho.github.io/game-paradise/img/share.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A rental shop in pixel art: a yellow sign that reads GAME PARADISE, a television on the wall and a shelf of sports games">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;800&display=swap">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<h1 class="hide">Game Paradise</h1>
+<header class="top">
+  <div id="shop"></div>
+  <div class="tools"><button type="button" id="light">Close the shop</button></div>
+</header>
+<main>
+  <div class="pair">
+    <section><h2>Pick a game</h2><p class="intro">Point at a box and the game comes up on the television on the wall. Click to take it to the counter, read the back and play.</p></section>
+    <section class="card"><header><h2>Membership card</h2><p class="member"></p></header><ol class="stamps"></ol><div class="foot"><p class="hint"></p><p class="count"></p></div></section>
+  </div>
+  <section class="stock">
+    <h2>The stock</h2>
+    <!-- stock: written by tools/build.mjs from js/games.js -->
+    <div class="cols">
+      <section class="sports"><h3>SPORTS</h3><ul>
+        <li><a href="#big-helmets">BIG HELMETS</a><p>Football seen from above, eleven a side. Eight clubs, twelve plays, rain, snow and a cup that is saved between games.</p></li>
+        <li><a href="#big-gloves">BIG GLOVES</a><p>Boxing from the side, one ring. Slip, counter, keep your distance. Make a boxer and get past ten men.</p></li>
+        <li><a href="#big-sneakers">BIG SNEAKERS</a><p>Basketball, five a side. Hold to shoot, let go at the top: a real ball meets a real ring. Three in a row and it catches fire.</p></li>
+        <li><a href="#big-skates">BIG SKATES</a><p>Hockey the way it was in 1994. The goalie is good, so make him move: pass across and hit it first time.</p></li>
+        <li><a href="#megavolley">MEGAVOLLEY</a><p>Volleyball from the side, six a side. Dig, set and spike on a tour of seven halls.</p></li>
+        <li><a href="#match-point">MATCH POINT</a><p>Tennis on a blue court in a garden, late in the afternoon. Five shots, five courts, and the score painted on the grass.</p></li>
+      </ul></section>
+      <section class="action"><h3>ACTION</h3><ul>
+        <li><a href="#longer-dog">LONGER DOG</a><p>Snake, with a dachshund. She digs the garden for bones, balls and kittens, and every find makes her longer.</p></li>
+        <li><a href="#paper-dog">PAPER DOG</a><p>A dog on a bicycle does the paper round. Seven days, twenty houses and a lot of windows.</p></li>
+        <li><a href="#hound-exe">HOUND.EXE</a><p>A 1-bit action metroidvania. The hound sniffs through an infected computer, folder by folder, down to the kernel. Still being made.</p></li>
+        <li><a href="#nobody-jumped">NOBODY JUMPED</a><p>In 1958 a film said lemmings jump into the sea. They do not. Send the film crew home with nothing, in nine takes.</p></li>
+        <li><a href="#fox-three">FOX THREE</a><p>The F-14 Tomcat. Six Phoenix, six targets, sixty miles away. Then you still have to land on the carrier.</p></li>
+        <li><a href="#learn-to-fly">LEARN TO FLY</a><p>Eight working cockpits, from the A320 to the Super Tucano, with a guide that shows one control at a time and waits for you.</p></li>
+        <li><a href="#high-water">HIGH WATER</a><p>Nine scenes of water to play with: a pool, the sea, a reef, portals, and a hockey table where every move makes waves.</p></li>
+      </ul></section>
+      <section class="table"><h3>TABLES AND MYSTERY</h3><ul>
+        <li><a href="#oss">OSS</a><p>Samurai chess. All the rules, and every capture is a duel. There are thirty, and both sides bow first.</p></li>
+        <li><a href="#mesa-de-lata">MESA DE LATA</a><p>Five Brazilian card games in a corner bar: truco, solitaire, escopa, pife and buraco. The animals on the cards play with you.</p></li>
+        <li><a href="#house-money">HOUSE MONEY</a><p>Three casinos, six games and a crew of thirteen. Play chips only.</p></li>
+        <li><a href="#bury-me-twice">BURY ME TWICE</a><p>Horror pinball. The ball is a skull, the flippers are bones and the drain has teeth. Break three seals, then the heart.</p></li>
+        <li><a href="#tilt">TILT</a><p>Noir pinball in one bit and one red. Six scenes, one night, one man on the run. Whatever is red, hit it.</p></li>
+        <li><a href="#cold-deck">COLD DECK</a><p>Solitaire in the COLD CASE city, with a deck drawn dot by dot. Every deal has a case number.</p></li>
+        <li><a href="#the-files">THE FILES</a><p>Eight cold cases. Each is one night in six panels, out of order, and you put it back together by ear.</p></li>
+      </ul></section>
+    </div>
+    <!-- /stock -->
+  </section>
+  <footer>
+    <p>Most of the covers use characters drawn by the games' own code. LEARN TO FLY had the first box, and the others follow it.</p>
+    <p>Made by Saulo Filho. The papers are on the <a href="https://saulofilho.github.io/my-library/">bookshelf</a>, and the rest is in the <a href="https://saulofilho.github.io/portfolio/">portfolio</a>.</p>
+  </footer>
+</main>
+<dialog id="counter">
+  <div class="desk">
+    <div class="hold"><div class="stage"><div class="case"><img class="front" alt=""><img class="rear" alt=""><canvas class="spine" width="46" height="448" aria-hidden="true"></canvas><i class="edge"></i><i class="lid"></i><i class="floor"></i></div></div><button type="button" class="btn" data-do="turn">Turn the box</button></div>
+    <div class="side">
+      <div class="set"><div class="glassy"><span class="osd" aria-hidden="true"></span><video muted loop playsinline aria-hidden="true"></video></div></div>
+      <div class="slip"><div class="head"><h2></h2><p class="no"></p></div><p class="about"></p><div class="mid"><p class="players"></p><span class="stamp" hidden></span></div><dl class="dates"><div><dt class="l-took">Taken</dt><dd class="took"></dd></div><div><dt class="l-due">Return by</dt><dd class="due"></dd></div></dl><p class="late"></p><div class="go"><a class="btn main" data-do="play" target="_blank" rel="noopener">Rent and play</a><button type="button" class="btn" data-do="return" hidden>Return the game</button><button type="button" class="btn" data-do="back">Back to the shelf</button></div></div>
+    </div>
+  </div>
+</dialog>
+</body>
+</html>

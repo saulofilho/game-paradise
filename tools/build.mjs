@@ -1,0 +1,6 @@
+// Write the list of games into index.html and check that every game has its files: node tools/build.mjs
+import { readFileSync, writeFileSync, existsSync } from "node:fs"; import { join } from "node:path"; import { GAMES, SECTIONS } from "../js/games.js";
+const root = join(import.meta.dirname, ".."), file = join(root, "index.html"), html = readFileSync(file, "utf8");
+const list = `<div class="cols">\n${SECTIONS.map((s) => `      <section class="${s.id}"><h3>${s.name}</h3><ul>\n${GAMES.filter((g) => g.section === s.id).map((g) => `        <li><a href="#${g.id}">${g.name}</a><p>${g.about}</p></li>`).join("\n")}\n      </ul></section>`).join("\n")}\n    </div>`;
+const A = "<!-- stock: written by tools/build.mjs from js/games.js -->", B = "<!-- /stock -->"; writeFileSync(file, html.slice(0, html.indexOf(A) + A.length) + "\n    " + list + "\n    " + html.slice(html.indexOf(B)));
+const missing = GAMES.flatMap((g) => [`img/box/${g.id}.webp`, `img/box/${g.id}-spine.webp`, `img/box/${g.id}-back.webp`, `tv/${g.id}.mp4`]).filter((f) => !existsSync(join(root, f))); if (missing.length) { console.error("missing:", missing); process.exit(1); } console.log(`${GAMES.length} games, every file in place`);
