@@ -1,0 +1,13 @@
+// The README's moving picture, one box of each kind turning round: node tools/turning.mjs, with the server on port 9653. Needs Chrome, img2webp (it comes with cwebp), and paper-kit beside this repository.
+import { openChrome, sleep } from "../../paper-kit/tools/chrome.mjs"; import { execFileSync } from "node:child_process"; import { writeFileSync, mkdtempSync, rmSync } from "node:fs"; import { join } from "node:path"; import { tmpdir } from "node:os";
+const IDS = ["bury-me-twice", "nobody-jumped", "paper-dog", "big-sneakers", "house-money", "cold-deck", "fox-three"], N = 48, tmp = mkdtempSync(join(tmpdir(), "turn-")), c = await openChrome();
+await c.send("Emulation.setDeviceMetricsOverride", { width: 1500, height: 290, deviceScaleFactor: 1, mobile: false }); await c.load("http://127.0.0.1:9653/");
+await c.ev(`(async()=>{const {GAMES}=await import("/js/games.js");const row=document.createElement("div");row.style.cssText="position:fixed;inset:0;z-index:9;background:#2854b8;display:flex;gap:30px;align-items:center;justify-content:center";
+for(const id of ${JSON.stringify(IDS)}){const b=GAMES.find(g=>g.id===id).box,s=document.createElement("div");s.style.cssText="perspective:1100px;--u:.5px;--w:"+b.w+";--h:"+b.h+";--deep:"+b.d+";--side:"+b.side+";--top:"+b.top;
+s.innerHTML='<div class="case"><img class="front" src="/img/box/'+id+'.webp"><img class="rear" src="/img/box/'+id+'-back.webp"><canvas class="spine"></canvas><div class="edge"></div><div class="lid"></div><div class="floor"></div></div>';row.append(s);
+const i=new Image();i.src="/img/box/"+id+"-spine.webp";await i.decode();const k=s.querySelector("canvas"),g=k.getContext("2d");k.width=b.d;k.height=b.h;g.translate(b.d,0);g.rotate(Math.PI/2);g.drawImage(i,0,0);}
+document.body.append(row);await Promise.all([...row.querySelectorAll("img")].map(i=>i.decode()));window.turnTo=(a)=>row.querySelectorAll(".case").forEach((e)=>{e.style.transform="rotateX(-6deg) rotateY("+a+"deg)"});})()`); await sleep(300);
+// it rests on the front and on the back, and goes quickly between them
+const ease = (t) => t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2; for (let i = 0; i < N; i++) { const t = i / N * 2, a = 24 + 180 * (Math.floor(t) + ease(t % 1)); await c.ev(`turnTo(${a})`); writeFileSync(join(tmp, String(i).padStart(3, "0") + ".png"), Buffer.from((await c.send("Page.captureScreenshot", { format: "png" })).result.data, "base64")); }
+execFileSync("img2webp", ["-loop", "0", "-lossy", "-q", "76", "-m", "6", "-d", "83", ...Array.from({ length: N }, (_, i) => join(tmp, String(i).padStart(3, "0") + ".png")), "-o", join(import.meta.dirname, "../img/readme/kinds.webp")]);
+rmSync(tmp, { recursive: true }); if (c.errors.length) console.log(c.errors); console.log(N, "frames"); c.close(0);
