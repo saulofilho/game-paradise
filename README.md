@@ -44,6 +44,10 @@ No shop had a single console, so the twenty games come in seven kinds of box, an
 
 [LEARN TO FLY](https://github.com/saulofilho/learn-to-fly) already had a box, and PIXEL DRIVE is copied from it. Most of the characters are drawn by the game's own code, in a new pose and much larger. The rest was painted for the cover or taken from a screen of the game.
 
+## Install it
+
+GAME PARADISE is an app: install it from the browser menu ("Install", or "Add to Home Screen" on a phone) and it opens in its own window, also without internet. `sw.js` lists the files it keeps; it is generated, and needs a rebuild when a file is added, renamed or removed. The games themselves are other sites, each an app of its own.
+
 ## How it is made
 
 HTML, CSS and JavaScript, with no framework and no build step to run it. The shop is drawn on a `<canvas>`, pixel by pixel, and the box on the counter turns with CSS 3D. If your system asks for reduced motion, nothing flies and the television shows a still picture.

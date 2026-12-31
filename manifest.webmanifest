@@ -1,0 +1,18 @@
+{
+  "id": "/game-paradise/",
+  "name": "GAME PARADISE",
+  "short_name": "GAME PARADISE",
+  "description": "A 1990s game rental shop in pixel art, with twenty games by Saulo Filho. Take a box, watch the game on the television, read the back and play it in the browser.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2854b8",
+  "theme_color": "#2854b8",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "icons/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
